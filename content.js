@@ -1,6 +1,15 @@
 let currentHighlights = [];
 let mutationTimer = null;
 let configUI = null;
+const observer = new MutationObserver(() => {
+  if (mutationTimer) clearTimeout(mutationTimer);
+  mutationTimer = setTimeout(() => {
+    if (currentHighlights.length > 0) {
+      removeHighlights();
+      applyHighlights(currentHighlights);
+    }
+  }, 300);
+});
 
 // Load and apply on page load
 chrome.storage.sync.get("highlights", ({ highlights = [] }) => {
@@ -23,19 +32,22 @@ chrome.runtime.onMessage.addListener((msg) => {
 
 function applyHighlights(highlights) {
   if (!highlights || highlights.length === 0) return;
+  observer.disconnect();
   walkTextNodes(document.body, highlights);
+  observer.observe(document.body, { childList: true, subtree: true });
 }
 
 function removeHighlights() {
+  observer.disconnect();
   document.querySelectorAll("mark.wh-highlight").forEach(mark => {
     const parent = mark.parentNode;
-    // Remove prepend span if present
     const prepend = mark.querySelector(".wh-prepend");
     if (prepend) mark.removeChild(prepend);
     const text = document.createTextNode(mark.dataset.word);
     parent.replaceChild(text, mark);
     parent.normalize();
   });
+  observer.observe(document.body, { childList: true, subtree: true });
 }
 
 function walkTextNodes(root, highlights) {
@@ -45,10 +57,8 @@ function walkTextNodes(root, highlights) {
       if (["script", "style", "noscript", "textarea", "input"].includes(tag)) {
         return NodeFilter.FILTER_REJECT;
       }
-      if (node.parentElement?.classList?.contains("wh-highlight")) {
-        return NodeFilter.FILTER_REJECT;
-      }
-      if (node.parentElement?.classList?.contains("wh-config-ui")) {
+      // Use closest() to check entire ancestor chain, not just immediate parent
+      if (node.parentElement?.closest(".wh-highlight, .wh-config-ui")) {
         return NodeFilter.FILTER_REJECT;
       }
       return NodeFilter.FILTER_ACCEPT;
@@ -100,17 +110,6 @@ function processTextNode(textNode, highlights) {
 }
 
 // --- MutationObserver for SPAs ---
-
-const observer = new MutationObserver(() => {
-  if (mutationTimer) clearTimeout(mutationTimer);
-  mutationTimer = setTimeout(() => {
-    if (currentHighlights.length > 0) {
-      removeHighlights();
-      applyHighlights(currentHighlights);
-    }
-  }, 300);
-});
-
 observer.observe(document.body, { childList: true, subtree: true });
 
 // --- Config UI ---
