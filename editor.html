@@ -19,13 +19,8 @@
         margin-bottom: 14px;
         color: #111;
       }
-      h2 span {
-        color: #555;
-        font-weight: 400;
-      }
-      .row {
-        margin-bottom: 12px;
-      }
+      h2 span { color: #555; font-weight: 400; }
+      .row { margin-bottom: 12px; }
       label {
         display: block;
         font-size: 11px;
@@ -42,9 +37,46 @@
         font-size: 13px;
         outline: none;
       }
-      input[type="text"]:focus {
-        border-color: #666;
+      input[type="text"]:focus { border-color: #666; }
+
+      /* Palette selector */
+      .palettes {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 8px;
+        flex-wrap: wrap;
       }
+      .palette-btn {
+        display: flex;
+        gap: 2px;
+        padding: 4px 6px;
+        border-radius: 5px;
+        border: 1px solid #ddd;
+        background: #fafafa;
+        cursor: pointer;
+        align-items: center;
+        font-size: 11px;
+        color: #555;
+        gap: 5px;
+      }
+      .palette-btn.active {
+        border-color: #333;
+        background: #fff;
+        color: #111;
+        font-weight: 600;
+      }
+      .palette-btn:hover { border-color: #999; }
+      .palette-dots {
+        display: flex;
+        gap: 2px;
+      }
+      .palette-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+      }
+
+      /* Swatches */
       .swatches {
         display: flex;
         gap: 8px;
@@ -57,12 +89,11 @@
         border-radius: 50%;
         cursor: pointer;
         border: 2px solid transparent;
-        transition: border-color 0.1s;
+        transition: border-color 0.1s, transform 0.1s;
         flex-shrink: 0;
       }
-      .swatch.active {
-        border-color: #222;
-      }
+      .swatch.active { border-color: #222; transform: scale(1.15); }
+      .swatch:hover { transform: scale(1.1); }
       input[type="color"] {
         width: 26px;
         height: 26px;
@@ -72,6 +103,7 @@
         cursor: pointer;
         flex-shrink: 0;
       }
+
       .actions {
         display: flex;
         gap: 8px;
@@ -86,11 +118,7 @@
         cursor: pointer;
         font-size: 13px;
       }
-      #save {
-        background: #222;
-        color: #fff;
-        border-color: #222;
-      }
+      #save { background: #222; color: #fff; border-color: #222; }
       button:hover { opacity: 0.85; }
     </style>
   </head>
@@ -98,14 +126,9 @@
     <h2>Highlight <span id="word-display"></span></h2>
 
     <div class="row">
-      <label>Color</label>
+      <label>Color palette</label>
+      <div class="palettes" id="palettes"></div>
       <div class="swatches" id="swatches">
-        <span class="swatch active" data-color="#FFD700" style="background:#FFD700"></span>
-        <span class="swatch" data-color="#90EE90" style="background:#90EE90"></span>
-        <span class="swatch" data-color="#87CEEB" style="background:#87CEEB"></span>
-        <span class="swatch" data-color="#FFB6C1" style="background:#FFB6C1"></span>
-        <span class="swatch" data-color="#FFA500" style="background:#FFA500"></span>
-        <span class="swatch" data-color="#DDA0DD" style="background:#DDA0DD"></span>
         <input type="color" id="custom-color" value="#FFD700" title="Custom color">
       </div>
     </div>
