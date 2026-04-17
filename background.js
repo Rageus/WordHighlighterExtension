@@ -16,28 +16,28 @@ chrome.contextMenus.onClicked.addListener((info) => {
 
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   if (msg.type === "SAVE_HIGHLIGHT") {
-    chrome.storage.sync.get("highlights", ({ highlights = [] }) => {
+    chrome.storage.local.get("highlights", ({ highlights = [] }) => {
       const existing = highlights.findIndex(h => h.id === msg.highlight.id);
       if (existing >= 0) {
         highlights[existing] = msg.highlight;
       } else {
         highlights.push(msg.highlight);
       }
-      chrome.storage.sync.set({ highlights }, () => sendResponse({ ok: true }));
+      chrome.storage.local.set({ highlights }, () => sendResponse({ ok: true }));
     });
     return true;
   }
 
   if (msg.type === "DELETE_HIGHLIGHT") {
-    chrome.storage.sync.get("highlights", ({ highlights = [] }) => {
+    chrome.storage.local.get("highlights", ({ highlights = [] }) => {
       const updated = highlights.filter(h => h.id !== msg.id);
-      chrome.storage.sync.set({ highlights: updated }, () => sendResponse({ ok: true }));
+      chrome.storage.local.set({ highlights: updated }, () => sendResponse({ ok: true }));
     });
     return true;
   }
 
   if (msg.type === "GET_HIGHLIGHTS") {
-    chrome.storage.sync.get("highlights", ({ highlights = [] }) => {
+    chrome.storage.local.get("highlights", ({ highlights = [] }) => {
       sendResponse({ highlights });
     });
     return true;

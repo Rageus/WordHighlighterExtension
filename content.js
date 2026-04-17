@@ -11,14 +11,14 @@ const observer = new MutationObserver(() => {
 });
 
 // Load and apply on page load
-chrome.storage.sync.get("highlights", ({ highlights = [] }) => {
+chrome.storage.local.get("highlights", ({ highlights = [] }) => {
   currentHighlights = highlights;
   applyHighlights(highlights);
 });
 
 // React to storage changes directly — works in every tab without message passing
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area !== "sync" || !changes.highlights) return;
+  if (area !== "local" || !changes.highlights) return;
   const highlights = changes.highlights.newValue || [];
   currentHighlights = highlights;
   removeHighlights();
