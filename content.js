@@ -16,12 +16,13 @@ chrome.storage.sync.get("highlights", ({ highlights = [] }) => {
   applyHighlights(highlights);
 });
 
-chrome.runtime.onMessage.addListener((msg) => {
-  if (msg.type === "APPLY_HIGHLIGHTS") {
-    currentHighlights = msg.highlights;
-    removeHighlights();
-    applyHighlights(msg.highlights);
-  }
+// React to storage changes directly — works in every tab without message passing
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== "sync" || !changes.highlights) return;
+  const highlights = changes.highlights.newValue || [];
+  currentHighlights = highlights;
+  removeHighlights();
+  applyHighlights(highlights);
 });
 
 // --- Highlight application ---
@@ -37,6 +38,7 @@ function removeHighlights() {
   observer.disconnect();
   document.querySelectorAll("mark.wh-highlight").forEach(mark => {
     const parent = mark.parentNode;
+    if (!parent) return;
     const prepend = mark.querySelector(".wh-prepend");
     if (prepend) mark.removeChild(prepend);
     const text = document.createTextNode(mark.dataset.word);
@@ -53,7 +55,6 @@ function walkTextNodes(root, highlights) {
       if (["script", "style", "noscript", "textarea", "input"].includes(tag)) {
         return NodeFilter.FILTER_REJECT;
       }
-      // Use closest() to check entire ancestor chain, not just immediate parent
       if (node.parentElement?.closest(".wh-highlight, .wh-config-ui")) {
         return NodeFilter.FILTER_REJECT;
       }
@@ -68,19 +69,21 @@ function walkTextNodes(root, highlights) {
   }
 
   for (const textNode of nodesToProcess) {
+    if (!textNode.parentNode) continue; // skip if detached by a previous iteration
     processTextNode(textNode, highlights);
   }
 }
 
 function processTextNode(textNode, highlights) {
-  let html = escapeHtml(textNode.textContent);
+  const raw = textNode.textContent;
+  let html = escapeHtml(raw);
   let modified = false;
 
   for (const h of highlights) {
     const escaped = escapeRegex(h.word);
     const flags = h.caseSensitive ? "g" : "gi";
-    const regex = new RegExp(`(?<![\\w])${escaped}(?![\\w])`, flags);
-    const newHtml = html.replace(regex, (match) => {
+    const regex = new RegExp(`\\b${escaped}\\b`, flags);
+    html = html.replace(regex, (match) => {
       modified = true;
       const prepend = h.prepend
         ? `<span class="wh-prepend" style="color:${h.color};border:1px solid ${h.color}">${escapeHtml(h.prepend)}</span>`
@@ -88,7 +91,6 @@ function processTextNode(textNode, highlights) {
       const hint = h.hint ? ` data-hint="${escapeAttr(h.hint)}"` : "";
       return `<mark class="wh-highlight" data-id="${h.id}" data-word="${escapeAttr(match)}" style="color:${h.color};background-color:${h.color}1a"${hint}>${prepend}${escapeHtml(match)}</mark>`;
     });
-    html = newHtml;
   }
 
   if (!modified) return;
@@ -97,7 +99,6 @@ function processTextNode(textNode, highlights) {
   span.innerHTML = html;
   textNode.parentNode.replaceChild(span, textNode);
 
-  // Unwrap the span to keep DOM clean
   const parent = span.parentNode;
   while (span.firstChild) {
     parent.insertBefore(span.firstChild, span);
@@ -107,7 +108,6 @@ function processTextNode(textNode, highlights) {
 
 // --- MutationObserver for SPAs ---
 observer.observe(document.body, { childList: true, subtree: true });
-
 
 // --- Utilities ---
 

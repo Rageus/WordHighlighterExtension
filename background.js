@@ -14,14 +14,6 @@ chrome.contextMenus.onClicked.addListener((info) => {
   chrome.windows.create({ url, type: "popup", width: 332, height: 270 });
 });
 
-chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
-  if (changeInfo.status !== "complete") return;
-  chrome.storage.sync.get("highlights", ({ highlights }) => {
-    if (!highlights || highlights.length === 0) return;
-    chrome.tabs.sendMessage(tabId, { type: "APPLY_HIGHLIGHTS", highlights }).catch(() => {});
-  });
-});
-
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   if (msg.type === "SAVE_HIGHLIGHT") {
     chrome.storage.sync.get("highlights", ({ highlights = [] }) => {
@@ -31,10 +23,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       } else {
         highlights.push(msg.highlight);
       }
-      chrome.storage.sync.set({ highlights }, () => {
-        broadcastHighlights(highlights);
-        sendResponse({ ok: true });
-      });
+      chrome.storage.sync.set({ highlights }, () => sendResponse({ ok: true }));
     });
     return true;
   }
@@ -42,10 +31,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   if (msg.type === "DELETE_HIGHLIGHT") {
     chrome.storage.sync.get("highlights", ({ highlights = [] }) => {
       const updated = highlights.filter(h => h.id !== msg.id);
-      chrome.storage.sync.set({ highlights: updated }, () => {
-        broadcastHighlights(updated);
-        sendResponse({ ok: true });
-      });
+      chrome.storage.sync.set({ highlights: updated }, () => sendResponse({ ok: true }));
     });
     return true;
   }
@@ -57,11 +43,3 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     return true;
   }
 });
-
-function broadcastHighlights(highlights) {
-  chrome.tabs.query({}, tabs => {
-    for (const tab of tabs) {
-      chrome.tabs.sendMessage(tab.id, { type: "APPLY_HIGHLIGHTS", highlights }).catch(() => {});
-    }
-  });
-}
