@@ -3,7 +3,7 @@
   "name": "Word Highlighter",
   "version": "1.0.0",
   "description": "Right-click any word to highlight all occurrences with custom color, tooltip, and prefix",
-  "permissions": ["contextMenus", "storage", "scripting", "tabs"],
+  "permissions": ["contextMenus", "storage", "scripting", "tabs", "windows"],
   "host_permissions": ["<all_urls>"],
   "background": {
     "service_worker": "background.js"
