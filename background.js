@@ -6,11 +6,12 @@ chrome.runtime.onInstalled.addListener(() => {
   });
 });
 
-chrome.contextMenus.onClicked.addListener((info, tab) => {
+chrome.contextMenus.onClicked.addListener((info) => {
   if (info.menuItemId !== "highlight-word") return;
   const word = info.selectionText.trim();
   if (!word) return;
-  chrome.tabs.sendMessage(tab.id, { type: "SHOW_CONFIG_UI", word });
+  const url = chrome.runtime.getURL(`editor.html?word=${encodeURIComponent(word)}`);
+  chrome.windows.create({ url, type: "popup", width: 332, height: 270 });
 });
 
 chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
