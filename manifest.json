@@ -1,10 +1,23 @@
 {
   "manifest_version": 3,
-  "name": "Hello World",
+  "name": "Word Highlighter",
   "version": "1.0.0",
-  "description": "A simple Hello World Chrome extension",
+  "description": "Right-click any word to highlight all occurrences with custom color, tooltip, and prefix",
+  "permissions": ["contextMenus", "storage", "scripting", "tabs"],
+  "host_permissions": ["<all_urls>"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    }
+  ],
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Hello World"
+    "default_title": "Word Highlighter"
   }
 }
