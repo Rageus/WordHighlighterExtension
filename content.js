@@ -83,10 +83,10 @@ function processTextNode(textNode, highlights) {
     const newHtml = html.replace(regex, (match) => {
       modified = true;
       const prepend = h.prepend
-        ? `<span class="wh-prepend" style="background:${h.color}">${escapeHtml(h.prepend)}</span>`
+        ? `<span class="wh-prepend" style="color:${h.color};border:1px solid ${h.color}">${escapeHtml(h.prepend)}</span>`
         : "";
       const hint = h.hint ? ` data-hint="${escapeAttr(h.hint)}"` : "";
-      return `<mark class="wh-highlight" data-id="${h.id}" data-word="${escapeAttr(match)}" style="background-color:${h.color}"${hint}>${prepend}${escapeHtml(match)}</mark>`;
+      return `<mark class="wh-highlight" data-id="${h.id}" data-word="${escapeAttr(match)}" style="color:${h.color};background-color:${h.color}1a"${hint}>${prepend}${escapeHtml(match)}</mark>`;
     });
     html = newHtml;
   }

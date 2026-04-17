@@ -1,9 +1,9 @@
 mark.wh-highlight {
   border-radius: 3px;
   padding: 0 1px;
-  color: inherit;
   position: relative;
   cursor: default;
+  font-weight: 600;
 }
 
 mark.wh-highlight[data-hint]:hover::after {
@@ -39,11 +39,9 @@ mark.wh-highlight[data-hint]:hover::before {
   font-size: 0.75em;
   font-weight: bold;
   padding: 0 3px;
-  border-radius: 2px;
-  opacity: 0.85;
-  margin-right: 2px;
+  border-radius: 3px;
+  margin-right: 3px;
   vertical-align: middle;
-  color: #222;
 }
 
 /* Config UI */
